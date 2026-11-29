@@ -4,6 +4,12 @@ A small self-hosted uptime monitor. It checks your websites and servers every fe
 
 One binary and a SQLite file, no extra database or containers needed. Runs fine on a spare machine or a small VPS.
 
+## Quick start (Windows)
+
+Double-click `start.bat`. The first run builds everything, which takes a few minutes.
+
+It asks for a password. You need it to add, pause or delete monitors (in the dashboard under "Token", or as `PULSE_TOKEN` for the CLI). Press Enter to skip it if you're the only one using the PC.
+
 ## What's in here
 
 | Folder | Language | What it does |
