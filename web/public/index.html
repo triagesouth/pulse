@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pulse</title>
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2330a46c'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M2 12h4l3-8 4 16 3-8h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Pulse</span>
+      </div>
+      <div class="header-right">
+        <span id="updated" class="muted"></span>
+        <button id="token-button" class="ghost" type="button" title="Set API token">Token</button>
+      </div>
+    </header>
+
+    <main>
+      <p id="summary" class="summary" role="status">Loading...</p>
+
+      <section aria-labelledby="monitors-title">
+        <div class="section-head">
+          <h2 id="monitors-title">Monitors</h2>
+          <span class="legend muted" aria-hidden="true">last 24 hours</span>
+        </div>
+        <ul id="monitors" class="monitors"></ul>
+      </section>
+
+      <section aria-labelledby="add-title">
+        <h2 id="add-title">Add monitor</h2>
+        <form id="add-form" class="add-form">
+          <label>Name <input name="name" required maxlength="80" placeholder="My website" /></label>
+          <label>Type
+            <select name="kind">
+              <option value="http">HTTP(S)</option>
+              <option value="tcp">TCP port</option>
+            </select>
+          </label>
+          <label class="wide">Target <input name="target" required /></label>
+          <label>Every
+            <select name="interval">
+              <option value="30">30 seconds</option>
+              <option value="60" selected>1 minute</option>
+              <option value="300">5 minutes</option>
+              <option value="900">15 minutes</option>
+              <option value="3600">1 hour</option>
+            </select>
+          </label>
+          <label id="keyword-field">Must contain <input name="keyword" placeholder="optional" /></label>
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="incidents-title">
+        <h2 id="incidents-title">Recent incidents</h2>
+        <div id="incidents"></div>
+      </section>
+    </main>
+  </body>
+</html>

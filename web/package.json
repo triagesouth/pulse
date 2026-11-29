@@ -1,0 +1,13 @@
+{
+  "name": "pulse-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && node copy-static.mjs",
+    "watch": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
