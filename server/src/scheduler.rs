@@ -113,7 +113,7 @@ async fn record(state: &AppState, m: &Monitor, result: CheckResult) {
             if let Err(e) = state.db.start_incident(m.id, ts, reason) {
                 error!(error = %e, "could not open incident");
             }
-            alert::send(&state.http, webhook, Alert::Down { monitor: m, reason }).await;
+            let _ = alert::send(&state.http, webhook, Alert::Down { monitor: m, reason }).await;
         }
         Transition::Recovered => {
             let incident = open.expect("recovered implies an open incident");
@@ -122,7 +122,7 @@ async fn record(state: &AppState, m: &Monitor, result: CheckResult) {
                 error!(error = %e, "could not close incident");
             }
             let downtime_secs = ts - incident.started_at;
-            alert::send(&state.http, webhook, Alert::Recovered { monitor: m, downtime_secs }).await;
+            let _ = alert::send(&state.http, webhook, Alert::Recovered { monitor: m, downtime_secs }).await;
         }
     }
 }

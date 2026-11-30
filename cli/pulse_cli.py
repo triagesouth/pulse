@@ -58,6 +58,9 @@ class Client:
     def update(self, monitor_id: int, **fields: Any) -> dict[str, Any]:
         return self.request("PATCH", f"/api/monitors/{monitor_id}", fields)
 
+    def test_alert(self) -> None:
+        self.request("POST", "/api/alerts/test", {})
+
     def delete(self, monitor_id: int) -> None:
         self.request("DELETE", f"/api/monitors/{monitor_id}")
 
@@ -266,6 +269,11 @@ def cmd_incidents(client: Client, args: argparse.Namespace, style: Style) -> int
     print(table(rows, ["STARTED", "MONITOR", "DURATION", "REASON"]))
     return 0
 
+def cmd_test_alert(client: Client, args: argparse.Namespace, style: Style) -> int:
+    client.test_alert()
+    print(style.green("sent") + ", check your discord channel")
+    return 0
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pulse", description="Talk to a Pulse uptime server.")
     p.add_argument("--url", default=os.environ.get("PULSE_URL", DEFAULT_URL), help="server URL (env: PULSE_URL)")
@@ -311,6 +319,9 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("-n", type=int, default=10)
     i.add_argument("--json", action="store_true")
     i.set_defaults(func=cmd_incidents)
+
+    t = sub.add_parser("test-alert", help="send a test message to discord")
+    t.set_defaults(func=cmd_test_alert)
 
     return p
 

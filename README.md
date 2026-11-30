@@ -71,6 +71,7 @@ python cli/pulse_cli.py add "Website" https://example.com --every 60 --keyword "
 python cli/pulse_cli.py add "Database" db.local:5432 --tcp
 python cli/pulse_cli.py incidents
 python cli/pulse_cli.py watch
+python cli/pulse_cli.py test-alert
 ```
 
 `pip install ./cli` installs it as `pulse`. It reads `PULSE_URL` and `PULSE_TOKEN` from the environment.
@@ -100,6 +101,7 @@ Green dot = all up, red = something is down, grey = server not reachable. Left c
 | GET | `/api/monitors/{id}/checks?limit=50` | latest check results |
 | GET | `/api/monitors/{id}/history?hours=24&buckets=48` | results grouped into time buckets |
 | GET | `/api/incidents?limit=20` | outages, newest first |
+| POST | `/api/alerts/test` | sends a test message to Discord |
 
 ## Tests
 

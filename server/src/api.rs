@@ -1,12 +1,13 @@
 use axum::extract::{Path, Query, State};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::json;
 use tracing::error;
 
+use crate::alert::{self, Alert};
 use crate::models::{Monitor, MonitorPatch, MonitorView, NewMonitor, Status, Summary};
 use crate::{now, AppState};
 
@@ -19,6 +20,7 @@ pub fn router() -> Router<AppState> {
         .route("/api/monitors/{id}/checks", get(list_checks))
         .route("/api/monitors/{id}/history", get(history))
         .route("/api/incidents", get(list_incidents))
+        .route("/api/alerts/test", post(test_alert))
 }
 
 pub enum ApiError {
@@ -200,6 +202,15 @@ async fn history(
     let bucket_secs = (span / buckets).max(1);
     let since = now() - bucket_secs * buckets;
     Ok(Json(state.db.history(id, since, bucket_secs, buckets as usize)?))
+}
+
+async fn test_alert(State(state): State<AppState>, headers: HeaderMap) -> ApiResult<Json<serde_json::Value>> {
+    require_token(&state, &headers)?;
+    let webhook = state.config.discord_webhook.as_deref();
+    match alert::send(&state.http, webhook, Alert::Test).await {
+        Ok(()) => Ok(Json(json!({ "ok": true }))),
+        Err(msg) => Err(ApiError::BadRequest(msg)),
+    }
 }
 
 async fn list_incidents(State(state): State<AppState>, Query(q): Query<LimitQuery>) -> ApiResult<impl IntoResponse> {

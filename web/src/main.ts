@@ -333,6 +333,19 @@ function setupForm(): void {
     }, submit);
   });
 
+  const testButton = $("#test-alert-button") as HTMLButtonElement;
+  testButton.addEventListener("click", async () => {
+    testButton.disabled = true;
+    try {
+      await api.testAlert();
+      alert("Sent! Check your Discord channel.");
+    } catch (e) {
+      handleError(e);
+    } finally {
+      testButton.disabled = false;
+    }
+  });
+
   $("#token-button").addEventListener("click", () => {
     const t = prompt("API token (leave empty to remove):", token.get());
     if (t !== null) token.set(t.trim());

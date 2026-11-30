@@ -6,10 +6,11 @@ use crate::models::Monitor;
 pub enum Alert<'a> {
     Down { monitor: &'a Monitor, reason: &'a str },
     Recovered { monitor: &'a Monitor, downtime_secs: i64 },
+    Test,
 }
 
-pub async fn send(client: &reqwest::Client, webhook: Option<&str>, alert: Alert<'_>) {
-    let Some(url) = webhook else { return };
+pub async fn send(client: &reqwest::Client, webhook: Option<&str>, alert: Alert<'_>) -> Result<(), String> {
+    let Some(url) = webhook else { return Err("PULSE_DISCORD_WEBHOOK is not set".into()) };
 
     let (title, description, color) = match alert {
         Alert::Down { monitor, reason } => (
@@ -22,6 +23,11 @@ pub async fn send(client: &reqwest::Client, webhook: Option<&str>, alert: Alert<
             format!("`{}`\nDown for {}", monitor.target, format_duration(downtime_secs)),
             0x30A46C,
         ),
+        Alert::Test => (
+            "Test message from Pulse".to_string(),
+            "If you can read this, alerts are working.".to_string(),
+            0x5B8DEF,
+        ),
     };
 
     let body = json!({
@@ -30,9 +36,15 @@ pub async fn send(client: &reqwest::Client, webhook: Option<&str>, alert: Alert<
     });
 
     match client.post(url).json(&body).send().await {
-        Ok(r) if r.status().is_success() => {}
-        Ok(r) => warn!(status = %r.status(), "discord webhook rejected the alert"),
-        Err(e) => warn!(error = %e, "could not reach discord webhook"),
+        Ok(r) if r.status().is_success() => Ok(()),
+        Ok(r) => {
+            warn!(status = %r.status(), "discord webhook rejected the alert");
+            Err(format!("discord answered with {}", r.status()))
+        }
+        Err(e) => {
+            warn!(error = %e, "could not reach discord webhook");
+            Err("could not reach discord".into())
+        }
     }
 }
 
