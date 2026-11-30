@@ -104,4 +104,5 @@ export const api = {
   history: (id: number, hours = 24, buckets = 48) =>
     request<Bucket[]>("GET", `/api/monitors/${id}/history?hours=${hours}&buckets=${buckets}`),
   incidents: (limit = 10) => request<Incident[]>("GET", `/api/incidents?limit=${limit}`),
+  testAlert: () => request<{ ok: boolean }>("POST", "/api/alerts/test"),
 };
