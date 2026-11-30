@@ -40,7 +40,10 @@ main { max-width: 980px; margin: 0 auto; padding: 0 20px 60px; }
 section { margin-top: 36px; }
 h2 { font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 12px; }
 .section-head { display: flex; justify-content: space-between; align-items: baseline; }
-.legend { font-size: 12px; }
+.range { display: flex; gap: 4px; }
+.range button { background: transparent; color: var(--muted); padding: 3px 10px; font-size: 12px; }
+.range button:hover { color: var(--fg); }
+.range button[aria-pressed="true"] { background: var(--surface-2); color: var(--fg); border-color: #3a3a44; }
 
 .summary {
   margin: 8px 0 0;

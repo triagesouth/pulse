@@ -2,6 +2,8 @@
 
 A small self-hosted uptime monitor. It checks your websites and servers every few seconds or minutes, keeps the history in SQLite and pings you on Discord when something goes down (and again when it's back).
 
+![Pulse dashboard](docs/screenshot.png)
+
 One binary and a SQLite file, no extra database or containers needed. Runs fine on a spare machine or a small VPS.
 
 ## Quick start (Windows)
@@ -15,7 +17,7 @@ It asks for a password. You need it to add, pause or delete monitors (in the das
 | Folder | Language | What it does |
 | --- | --- | --- |
 | `server/` | Rust | Runs the checks, stores results, opens/closes incidents, sends Discord alerts and serves the REST API + dashboard |
-| `web/` | TypeScript | Dashboard: status, 24h uptime bars, latency, incidents, add/pause/delete monitors |
+| `web/` | TypeScript | Dashboard: status, uptime bars for 1h / 24h / 7d, latency, incidents, add/pause/delete monitors |
 | `cli/` | Python | `pulse` command for the terminal and for scripts (exit code 1 if something is down) |
 | `tray/` | C# | Windows tray icon that turns red when a monitor is down |
 

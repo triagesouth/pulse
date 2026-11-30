@@ -79,8 +79,17 @@ fn describe(e: &reqwest::Error) -> String {
     } else if e.is_redirect() {
         "too many redirects".into()
     } else {
-        // reqwest errors carry the full source chain; the first line is enough.
-        e.to_string()
+        // The top-level message just repeats the URL ("error sending request for url (...)"),
+        // the innermost cause is the part that actually says what went wrong.
+        let mut cause: &dyn std::error::Error = e;
+        while let Some(next) = cause.source() {
+            cause = next;
+        }
+        if std::ptr::eq(cause as *const _ as *const u8, e as *const _ as *const u8) {
+            "request failed".into()
+        } else {
+            format!("request failed: {cause}")
+        }
     }
 }
 

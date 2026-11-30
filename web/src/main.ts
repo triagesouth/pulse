@@ -4,6 +4,21 @@ import { ago, duration, interval, ms, percent, time } from "./format.js";
 
 const REFRESH_MS = 15_000;
 
+// Time range of the uptime bars. Also settable with ?range=1h in the URL.
+const RANGES = {
+  "1h": { hours: 1, buckets: 60 },
+  "24h": { hours: 24, buckets: 48 },
+  "7d": { hours: 168, buckets: 56 },
+} as const;
+type Range = keyof typeof RANGES;
+const RANGE_KEY = "pulse.range";
+
+function initialRange(): Range {
+  const wanted = new URLSearchParams(location.search).get("range") ?? localStorage.getItem(RANGE_KEY);
+  return wanted !== null && wanted in RANGES ? (wanted as Range) : "24h";
+}
+let range: Range = initialRange();
+
 interface Row {
   monitor: Monitor;
   history: Bucket[];
@@ -247,7 +262,10 @@ function render(): void {
 async function refresh(): Promise<void> {
   try {
     const [monitors, recent] = await Promise.all([api.monitors(), api.incidents()]);
-    const histories = await Promise.all(monitors.map((m) => api.history(m.id).catch(() => [] as Bucket[])));
+    const { hours, buckets } = RANGES[range];
+    const histories = await Promise.all(
+      monitors.map((m) => api.history(m.id, hours, buckets).catch(() => [] as Bucket[])),
+    );
     rows = monitors.map((monitor, i) => ({ monitor, history: histories[i] }));
     incidents = recent;
     loadError = null;
@@ -271,6 +289,22 @@ function handleError(e: unknown): void {
     return;
   }
   alert(e instanceof Error ? e.message : String(e));
+}
+
+// ---------- range switch ----------
+
+function setupRange(): void {
+  const buttons = document.querySelectorAll<HTMLButtonElement>("#range button");
+  const sync = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
+  buttons.forEach((b) =>
+    b.addEventListener("click", () => {
+      range = b.dataset.range as Range;
+      localStorage.setItem(RANGE_KEY, range);
+      sync();
+      void refresh();
+    }),
+  );
+  sync();
 }
 
 // ---------- add form ----------
@@ -314,6 +348,7 @@ function setupForm(): void {
 }
 
 setupForm();
+setupRange();
 void refresh();
 schedule();
 document.addEventListener("visibilitychange", () => {
