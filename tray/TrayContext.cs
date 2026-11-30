@@ -5,10 +5,7 @@ using Microsoft.Win32;
 
 namespace PulseTray;
 
-/// <summary>
-/// Lives in the notification area, polls the Pulse server and shows a
-/// coloured dot: green = all up, red = something is down, grey = no connection.
-/// </summary>
+// green = all up, red = something down, grey = no connection
 internal sealed class TrayContext : ApplicationContext
 {
     private const string AutostartKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
@@ -94,7 +91,7 @@ internal sealed class TrayContext : ApplicationContext
     private void Apply(TrayState state, string text, int down)
     {
         _statusItem.Text = text;
-        // NotifyIcon.Text is limited to 63 characters.
+        // NotifyIcon.Text max is 63 chars
         var tooltip = $"Pulse - {text}";
         _tray.Text = tooltip.Length > 63 ? tooltip[..63] : tooltip;
         _tray.Icon = _icons[state];
@@ -136,7 +133,6 @@ internal sealed class TrayContext : ApplicationContext
         _autostartItem.Checked = IsAutostartEnabled();
     }
 
-    /// <summary>Draws a 16x16 dot icon in the given colour.</summary>
     private static Icon MakeIcon(Color color)
     {
         using var bmp = new Bitmap(16, 16);
@@ -149,7 +145,7 @@ internal sealed class TrayContext : ApplicationContext
         var handle = bmp.GetHicon();
         try
         {
-            // Clone so the icon owns its data and the GDI handle can be freed.
+            // clone so we can free the handle
             return (Icon)Icon.FromHandle(handle).Clone();
         }
         finally

@@ -79,8 +79,7 @@ fn describe(e: &reqwest::Error) -> String {
     } else if e.is_redirect() {
         "too many redirects".into()
     } else {
-        // The top-level message just repeats the URL ("error sending request for url (...)"),
-        // the innermost cause is the part that actually says what went wrong.
+        // to_string() only repeats the url, the root cause is more useful
         let mut cause: &dyn std::error::Error = e;
         while let Some(next) = cause.source() {
             cause = next;

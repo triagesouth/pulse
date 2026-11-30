@@ -1,10 +1,10 @@
 # Pulse
 
-A small self-hosted uptime monitor. It checks your websites and servers every few seconds or minutes, keeps the history in SQLite and pings you on Discord when something goes down (and again when it's back).
+Checks if your websites and servers are online. When something goes down you get a message on Discord, and another one when it's back.
 
 ![Pulse dashboard](docs/screenshot.png)
 
-One binary and a SQLite file, no extra database or containers needed. Runs fine on a spare machine or a small VPS.
+It's one program and one file for the data, nothing else to set up.
 
 ## Quick start (Windows)
 

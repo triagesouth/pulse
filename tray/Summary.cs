@@ -2,7 +2,6 @@ using System.Text.Json;
 
 namespace PulseTray;
 
-/// <summary>Response of GET /api/summary.</summary>
 public sealed record Summary(int Total, int Up, int Down, int Pending, int Paused)
 {
     private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };

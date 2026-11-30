@@ -51,7 +51,7 @@ impl IntoResponse for ApiError {
 
 type ApiResult<T> = Result<T, ApiError>;
 
-/// Write endpoints need `Authorization: Bearer <PULSE_TOKEN>` when a token is set.
+// only checked if PULSE_TOKEN is set
 fn require_token(state: &AppState, headers: &HeaderMap) -> ApiResult<()> {
     let Some(expected) = state.config.token.as_deref() else { return Ok(()) };
     let given = headers

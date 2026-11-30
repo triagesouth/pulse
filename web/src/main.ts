@@ -4,7 +4,7 @@ import { ago, duration, interval, ms, percent, time } from "./format.js";
 
 const REFRESH_MS = 15_000;
 
-// Time range of the uptime bars. Also settable with ?range=1h in the URL.
+// ?range=1h in the url works too
 const RANGES = {
   "1h": { hours: 1, buckets: 60 },
   "24h": { hours: 24, buckets: 48 },
@@ -29,8 +29,6 @@ let incidents: Incident[] = [];
 let expanded: number | null = null;
 let loadError: string | null = null;
 let refreshTimer: number | undefined;
-
-// ---------- rendering ----------
 
 function statusLabel(m: Monitor): string {
   return { up: "Up", down: "Down", pending: "Waiting for first check", paused: "Paused" }[m.status];
@@ -257,8 +255,6 @@ function render(): void {
   $("#updated").textContent = `updated ${new Date().toLocaleTimeString()}`;
 }
 
-// ---------- data ----------
-
 async function refresh(): Promise<void> {
   try {
     const [monitors, recent] = await Promise.all([api.monitors(), api.incidents()]);
@@ -291,8 +287,6 @@ function handleError(e: unknown): void {
   alert(e instanceof Error ? e.message : String(e));
 }
 
-// ---------- range switch ----------
-
 function setupRange(): void {
   const buttons = document.querySelectorAll<HTMLButtonElement>("#range button");
   const sync = () => buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.range === range)));
@@ -306,8 +300,6 @@ function setupRange(): void {
   );
   sync();
 }
-
-// ---------- add form ----------
 
 function setupForm(): void {
   const form = $("#add-form") as HTMLFormElement;

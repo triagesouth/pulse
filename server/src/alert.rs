@@ -8,7 +8,6 @@ pub enum Alert<'a> {
     Recovered { monitor: &'a Monitor, downtime_secs: i64 },
 }
 
-/// Sends an alert to a Discord webhook. Failures are logged, never fatal.
 pub async fn send(client: &reqwest::Client, webhook: Option<&str>, alert: Alert<'_>) {
     let Some(url) = webhook else { return };
 

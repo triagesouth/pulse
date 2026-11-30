@@ -1,14 +1,4 @@
-"""Command line client for a Pulse server.
-
-Only uses the standard library, so it runs anywhere Python 3.9+ is installed.
-
-    pulse status                 # exit code 1 if something is down
-    pulse add "My site" https://example.com --every 60
-    pulse add "SSH" myserver.com:22 --tcp
-    pulse pause 3
-    pulse checks 3 -n 50
-    pulse watch
-"""
+"""pulse cli, talks to a pulse server. only uses the standard library."""
 
 from __future__ import annotations
 
@@ -26,10 +16,8 @@ __version__ = "0.1.0"
 
 DEFAULT_URL = "http://127.0.0.1:7070"
 
-
 class PulseError(Exception):
     pass
-
 
 class Client:
     def __init__(self, base_url: str, token: str | None = None, timeout: float = 10.0) -> None:
@@ -73,15 +61,11 @@ class Client:
     def delete(self, monitor_id: int) -> None:
         self.request("DELETE", f"/api/monitors/{monitor_id}")
 
-
 def _error_message(e: urllib.error.HTTPError) -> str:
     try:
         return json.loads(e.read()).get("error") or f"HTTP {e.code}"
     except (ValueError, AttributeError):
         return f"HTTP {e.code}"
-
-
-# ---------- output ----------
 
 class Style:
     def __init__(self, enabled: bool) -> None:
@@ -105,14 +89,12 @@ class Style:
     def bold(self, t: str) -> str:
         return self._wrap("1", t)
 
-
 def use_color(stream: Any) -> bool:
     if os.environ.get("NO_COLOR") or not hasattr(stream, "isatty") or not stream.isatty():
         return False
     if os.name == "nt":
         os.system("")  # turns on ANSI escape handling in older Windows consoles
     return True
-
 
 def fmt_percent(value: float | None) -> str:
     if value is None:
@@ -121,10 +103,8 @@ def fmt_percent(value: float | None) -> str:
         return "100%"
     return f"{value:.2f}%" if value >= 99 else f"{value:.1f}%"
 
-
 def fmt_ms(value: float | None) -> str:
     return "-" if value is None else f"{round(value)} ms"
-
 
 def fmt_ago(ts: int | None, now: float | None = None) -> str:
     if ts is None:
@@ -134,7 +114,6 @@ def fmt_ago(ts: int | None, now: float | None = None) -> str:
         if secs >= size:
             return f"{secs // size}{unit} ago"
     return f"{secs}s ago"
-
 
 def fmt_duration(secs: float) -> str:
     s = max(0, int(secs))
@@ -147,7 +126,6 @@ def fmt_duration(secs: float) -> str:
         return f"{m}m {s % 60}s"
     return f"{s}s"
 
-
 def status_badge(status: str, style: Style) -> str:
     label = status.upper().ljust(7)
     return {
@@ -156,9 +134,8 @@ def status_badge(status: str, style: Style) -> str:
         "pending": style.yellow,
     }.get(status, style.dim)(label)
 
-
 def table(rows: list[list[str]], headers: list[str]) -> str:
-    """Left-aligned plain-text table. Width is measured without ANSI codes."""
+    # width ignores the color codes
 
     def visible(s: str) -> int:
         out, skip = 0, False
@@ -178,7 +155,6 @@ def table(rows: list[list[str]], headers: list[str]) -> str:
         lines.append("  ".join(cells).rstrip())
     return "\n".join(lines)
 
-
 def render_status(monitors: list[dict[str, Any]], style: Style) -> str:
     if not monitors:
         return "No monitors yet. Add one with: pulse add NAME TARGET"
@@ -197,9 +173,6 @@ def render_status(monitors: list[dict[str, Any]], style: Style) -> str:
     footer = style.red(f"\n{down} down") if down else style.green("\nall good")
     return table(rows, ["ID", "STATUS", "NAME", "24H", "LATENCY", "CHECKED"]) + footer
 
-
-# ---------- commands ----------
-
 def cmd_status(client: Client, args: argparse.Namespace, style: Style) -> int:
     monitors = client.monitors()
     if args.json:
@@ -207,7 +180,6 @@ def cmd_status(client: Client, args: argparse.Namespace, style: Style) -> int:
     else:
         print(render_status(monitors, style))
     return 1 if any(m["status"] == "down" for m in monitors) else 0
-
 
 def cmd_watch(client: Client, args: argparse.Namespace, style: Style) -> int:
     try:
@@ -224,7 +196,6 @@ def cmd_watch(client: Client, args: argparse.Namespace, style: Style) -> int:
     except KeyboardInterrupt:
         return 0
 
-
 def cmd_add(client: Client, args: argparse.Namespace, style: Style) -> int:
     m = client.add(
         name=args.name,
@@ -238,7 +209,6 @@ def cmd_add(client: Client, args: argparse.Namespace, style: Style) -> int:
     print(f"{style.green('added')} #{m['id']} {m['name']} ({m['target']})")
     return 0
 
-
 def cmd_remove(client: Client, args: argparse.Namespace, style: Style) -> int:
     if not args.yes:
         answer = input(f"Delete monitor #{args.id} and its history? [y/N] ").strip().lower()
@@ -249,13 +219,11 @@ def cmd_remove(client: Client, args: argparse.Namespace, style: Style) -> int:
     print(f"{style.red('deleted')} #{args.id}")
     return 0
 
-
 def cmd_pause(client: Client, args: argparse.Namespace, style: Style) -> int:
     paused = args.command == "pause"
     m = client.update(args.id, paused=paused)
     print(f"{style.yellow('paused') if paused else style.green('resumed')} #{m['id']} {m['name']}")
     return 0
-
 
 def cmd_checks(client: Client, args: argparse.Namespace, style: Style) -> int:
     checks = client.checks(args.id, args.n)
@@ -273,7 +241,6 @@ def cmd_checks(client: Client, args: argparse.Namespace, style: Style) -> int:
     ]
     print(table(rows, ["TIME", "RESULT", "LATENCY", "DETAILS"]) if rows else "No checks yet.")
     return 0
-
 
 def cmd_incidents(client: Client, args: argparse.Namespace, style: Style) -> int:
     incidents = client.incidents(args.n)
@@ -298,7 +265,6 @@ def cmd_incidents(client: Client, args: argparse.Namespace, style: Style) -> int
         )
     print(table(rows, ["STARTED", "MONITOR", "DURATION", "REASON"]))
     return 0
-
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="pulse", description="Talk to a Pulse uptime server.")
@@ -348,7 +314,6 @@ def build_parser() -> argparse.ArgumentParser:
 
     return p
 
-
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -362,7 +327,6 @@ def main(argv: list[str] | None = None) -> int:
     except PulseError as e:
         print(f"{style.red('error:')} {e}", file=sys.stderr)
         return 2
-
 
 if __name__ == "__main__":
     sys.exit(main())

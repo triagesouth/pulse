@@ -5,7 +5,7 @@ internal static class Program
     [STAThread]
     private static void Main(string[] args)
     {
-        // Only one tray icon per user.
+        // only one tray icon
         using var mutex = new Mutex(true, "PulseTray.SingleInstance", out var firstInstance);
         if (!firstInstance) return;
 

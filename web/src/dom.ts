@@ -1,4 +1,4 @@
-// Tiny helpers for building DOM nodes without innerHTML (keeps user input escaped).
+// no innerHTML so user input stays escaped
 
 type Child = Node | string | null | undefined | false;
 type Handlers = Partial<{ [K in keyof HTMLElementEventMap]: (e: HTMLElementEventMap[K]) => void }>;

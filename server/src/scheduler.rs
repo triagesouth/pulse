@@ -1,4 +1,3 @@
-//! Runs checks on schedule and turns their results into incidents.
 
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
@@ -10,8 +9,7 @@ use crate::alert::{self, Alert};
 use crate::models::{CheckResult, Monitor};
 use crate::{checker, now, AppState};
 
-/// A monitor counts as down after this many failed checks in a row.
-/// One failed request is usually just noise.
+// one failed request is usually just noise
 pub const FAILURE_THRESHOLD: u32 = 2;
 
 #[derive(Debug, PartialEq, Eq)]
@@ -21,8 +19,6 @@ pub enum Transition {
     Recovered,
 }
 
-/// Pure state machine: given the current failure streak, whether an incident
-/// is open and the latest result, returns the new streak and what happened.
 pub fn next_state(streak: u32, incident_open: bool, ok: bool) -> (u32, Transition) {
     if ok {
         let t = if incident_open { Transition::Recovered } else { Transition::None };
@@ -87,7 +83,7 @@ pub async fn run(state: AppState) {
 async fn record(state: &AppState, m: &Monitor, result: CheckResult) {
     let ts = now();
     if let Err(e) = state.db.insert_check(m.id, ts, &result) {
-        // The monitor may have been deleted while the check was running.
+        // monitor might have been deleted in the meantime
         warn!(monitor = m.id, error = %e, "could not store check");
         return;
     }
@@ -154,7 +150,7 @@ mod tests {
 
     #[test]
     fn restart_during_outage_still_recovers() {
-        // After a restart the streak is 0 but the incident is still open in the DB.
+        // after a restart the streak is 0 but the incident is still open
         assert_eq!(next_state(0, true, false), (1, Transition::None));
         assert_eq!(next_state(0, true, true), (0, Transition::Recovered));
     }

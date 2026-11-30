@@ -8,7 +8,7 @@ if not exist "dist\pulse-server.exe" (
     powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build.ps1 || goto :fail
 )
 
-rem Asks for a password without showing it. Empty means no password.
+rem hidden password prompt, enter = no password
 set "PULSE_TOKEN="
 echo.
 echo Choose a password for making changes (press Enter for none):
@@ -18,7 +18,6 @@ if defined PULSE_TOKEN (echo Password set.) else (echo No password, anyone on th
 set "PULSE_WEB_DIR=web"
 cd dist
 
-rem Open the dashboard and the tray icon once the server is up.
 start "" /b powershell -NoProfile -Command "Start-Sleep 2; Start-Process 'http://127.0.0.1:7070'"
 if exist "tray\PulseTray.exe" start "" "tray\PulseTray.exe" http://127.0.0.1:7070
 

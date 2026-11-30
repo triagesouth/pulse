@@ -1,4 +1,3 @@
-// Small typed wrapper around the Pulse REST API.
 
 export type Kind = "http" | "tcp";
 export type Status = "up" | "down" | "pending" | "paused";

@@ -95,8 +95,7 @@ impl Db {
     }
 
     fn conn(&self) -> std::sync::MutexGuard<'_, Connection> {
-        // A poisoned lock only means another thread panicked mid-query; the
-        // connection itself is still usable.
+        // poisoned lock is fine, the connection still works
         self.conn.lock().unwrap_or_else(|e| e.into_inner())
     }
 
@@ -137,7 +136,6 @@ impl Db {
         Ok(conn.last_insert_rowid())
     }
 
-    /// Returns false when the monitor doesn't exist.
     pub fn update_monitor(&self, id: i64, patch: &MonitorPatch) -> Result<bool> {
         let conn = self.conn();
         let changed = conn.execute(
@@ -184,7 +182,7 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Share of successful checks since `since` (0.0 - 100.0), None without data.
+    // 0-100, None if there are no checks yet
     pub fn uptime(&self, monitor_id: i64, since: i64) -> Result<Option<f64>> {
         let conn = self.conn();
         let (total, ok): (u32, u32) = conn.query_row(
@@ -257,7 +255,6 @@ impl Db {
         Ok(rows.collect::<rusqlite::Result<_>>()?)
     }
 
-    /// Deletes checks older than `before`. Returns the number of removed rows.
     pub fn prune_checks(&self, before: i64) -> Result<usize> {
         Ok(self.conn().execute("DELETE FROM checks WHERE ts < ?1", [before])?)
     }

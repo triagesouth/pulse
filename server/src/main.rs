@@ -48,9 +48,8 @@ pub struct AppState {
     pub db: Arc<Db>,
     pub http: reqwest::Client,
     pub config: Arc<Config>,
-    /// Consecutive failures per monitor (in memory, resets on restart).
+    // fails in a row per monitor, only in memory
     pub streaks: Arc<Mutex<HashMap<i64, u32>>>,
-    /// Monitors with a check currently running.
     pub in_flight: Arc<Mutex<HashSet<i64>>>,
 }
 
